@@ -1,0 +1,664 @@
+Documento Completo - Cyber Combate Yteekbr
+
+Vou criar um documento HTML completo e funcional que você pode baixar no seu celular. Como você mencionou permissões Android, este será um aplicativo web progressivo (PWA) que pode funcionar offline.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cyber-Combate-Yteekbr</title>
+    <meta name="theme-color" content="#000000">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+            touch-action: none;
+            color: #00eaff;
+            padding: 10px;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* MENU PRINCIPAL */
+        #menu {
+            position: absolute;
+            top: 120px;
+            left: 20px;
+            width: 340px;
+            max-width: 90vw;
+            background: rgba(0, 10, 20, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 2px solid #00eaff;
+            color: #00eaff;
+            box-shadow: 0 0 30px rgba(0, 234, 255, 0.4),
+                        0 0 60px rgba(0, 234, 255, 0.2);
+            z-index: 1000;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #menu.minimized {
+            transform: scale(0.9);
+            opacity: 0.9;
+        }
+
+        #header {
+            padding: 15px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.2rem;
+            background: rgba(0, 20, 40, 0.8);
+            border-bottom: 2px solid #00eaff;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px #00eaff;
+        }
+
+        #controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: rgba(0, 30, 60, 0.6);
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #001a33, #003366);
+            border: 2px solid #00eaff;
+            color: #00eaff;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-shadow: 0 0 5px #00eaff;
+        }
+
+        .btn:hover {
+            background: linear-gradient(145deg, #003366, #004d99);
+            box-shadow: 0 0 15px #00eaff;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .section {
+            padding: 15px;
+            border-bottom: 1px solid rgba(0, 234, 255, 0.3);
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #00ccff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: "»";
+            color: #00eaff;
+        }
+
+        .toggle-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(0, 20, 40, 0.5);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            transition: all 0.2s;
+        }
+
+        .toggle:hover {
+            background: rgba(0, 30, 60, 0.6);
+            border-color: #00eaff;
+        }
+
+        .toggle.active {
+            background: rgba(0, 60, 120, 0.3);
+            border-color: #00eaff;
+            box-shadow: 0 0 15px rgba(0, 234, 255, 0.3);
+        }
+
+        .toggle-label {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Estilização personalizada para checkboxes */
+        .checkbox-container {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .checkbox-input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .checkbox-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #002244;
+            border: 2px solid #00eaff;
+            border-radius: 34px;
+            transition: .4s;
+        }
+
+        .checkbox-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: #00eaff;
+            border-radius: 50%;
+            transition: .4s;
+        }
+
+        .checkbox-input:checked + .checkbox-slider {
+            background-color: #004488;
+            box-shadow: 0 0 10px #00eaff;
+        }
+
+        .checkbox-input:checked + .checkbox-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Slider de velocidade */
+        .slider-group {
+            margin-top: 20px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #00ffea;
+            font-size: 1.1rem;
+        }
+
+        .slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 10px;
+            background: linear-gradient(to right, #001a33, #00eaff);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #00eaff;
+            border: 2px solid #00ccff;
+            cursor: pointer;
+            box-shadow: 0 0 10px #00eaff;
+        }
+
+        /* BOLINHA FLUTUANTE */
+        #bubble {
+            position: fixed;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #00eaff, #00aacc);
+            border-radius: 50%;
+            color: #000;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px #00eaff,
+                        inset 0 0 15px rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            z-index: 9999;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+            border: 3px solid #00ccff;
+            user-select: none;
+        }
+
+        #bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 35px #00eaff;
+        }
+
+        #bubble:active {
+            transform: scale(0.95);
+        }
+
+        /* Área de status */
+        #status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 20, 40, 0.8);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #00eaff;
+            max-width: 300px;
+            box-shadow: 0 0 20px rgba(0, 234, 255, 0.3);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .status-value {
+            color: #00ffea;
+            font-weight: bold;
+        }
+
+        /* Informações de instalação */
+        #installPrompt {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 20, 40, 0.95);
+            border: 2px solid #00eaff;
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 300px;
+            box-shadow: 0 0 30px rgba(0, 234, 255, 0.5);
+            z-index: 1001;
+            display: none;
+        }
+
+        #installPrompt h3 {
+            margin-bottom: 10px;
+            color: #00eaff;
+        }
+
+        .install-btn {
+            background: linear-gradient(145deg, #00eaff, #0088cc);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            #menu {
+                width: 90vw;
+                left: 5vw;
+                top: 80px;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            #bubble {
+                width: 60px;
+                height: 60px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #header {
+                font-size: 1rem;
+                padding: 12px;
+            }
+            
+            .section {
+                padding: 12px;
+            }
+            
+            .toggle-label {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px #00eaff; }
+            50% { box-shadow: 0 0 20px #00eaff; }
+            100% { box-shadow: 0 0 5px #00eaff; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="menu">
+            <div id="header">CYBER COMBATE Yteekbr</div>
+            <div id="controls">
+                <button class="btn" onclick="minimizar()">Minimizar</button>
+                <button class="btn" onclick="resetarTudo()">Resetar</button>
+            </div>
+
+            <div class="section">
+                <div class="section-title">HACKS ATIVOS</div>
+                <div class="toggle-group">
+                    <div class="toggle" id="toggleAimbot">
+                        <span class="toggle-label">Aimbot</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="checkbox-input" onchange="toggleHack('aimbot', this.checked)">
+                            <span class="checkbox-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle" id="toggleAinkill">
+                        <span class="toggle-label">Ainkill</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="checkbox-input" onchange="toggleHack('ainkill', this.checked)">
+                            <span class="checkbox-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle" id="toggleEspline">
+                        <span class="toggle-label">Espline</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="checkbox-input" onchange="toggleHack('espline', this.checked)">
+                            <span class="checkbox-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle" id="toggleMedick">
+                        <span class="toggle-label">Medick Kit Correndo</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="checkbox-input" onchange="toggleHack('medick', this.checked)">
+                            <span class="checkbox-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="toggle" id="toggleTeleport">
+                        <span class="toggle-label">Teleport</span>
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="checkbox-input" onchange="toggleHack('teleport', this.checked)">
+                            <span class="checkbox-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">CONFIGURAÇÕES</div>
+                <div class="slider-group">
+                    <div>Velocidade: <span id="speedValue">50</span>%</div>
+                    <div class="slider-container">
+                        <input type="range" min="20" max="100" value="50" class="slider" id="speedSlider" oninput="updateSpeed(this.value)">
+                        <div class="slider-value" id="speedDisplay">50</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bubble" onclick="restaurar()">JS</div>
+
+        <div id="status">
+            <div class="section-title">STATUS DO SISTEMA</div>
+            <div class="status-item">
+                <span>Online:</span>
+                <span class="status-value" id="statusOnline">✓</span>
+            </div>
+            <div class="status-item">
+                <span>Hacks Ativos:</span>
+                <span class="status-value" id="activeHacks">0</span>
+            </div>
+            <div class="status-item">
+                <span>Velocidade:</span>
+                <span class="status-value" id="currentSpeed">50%</span>
+            </div>
+        </div>
+
+        <div id="installPrompt">
+            <h3>📲 Instalar App</h3>
+            <p>Instale este app para usar offline e como um aplicativo nativo!</p>
+            <button class="install-btn" onclick="installApp()">Instalar Agora</button>
+            <button class="btn" onclick="hideInstallPrompt()" style="margin-top: 10px; width: 100%;">Mais tarde</button>
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const menu = document.getElementById('menu');
+        const bubble = document.getElementById('bubble');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const speedValue = document.getElementById('speedValue');
+        const currentSpeed = document.getElementById('currentSpeed');
+        const activeHacks = document.getElementById('activeHacks');
+        const installPrompt = document.getElementById('installPrompt');
+
+        // Estado do sistema
+        let systemState = {
+            aimbot: false,
+            ainkill: false,
+            espline: false,
+            medick: false,
+            teleport: false,
+            speed: 50,
+            activeHacksCount: 0
+        };
+
+        // Configurações de arrastar
+        let isDragging = false;
+        let offsetX, offsetY;
+        let bubbleDragging = false;
+        let bubbleOffsetX, bubbleOffsetY;
+
+        // Inicialização
+        function init() {
+            updateStatus();
+            setupDragAndDrop();
+            setupBubbleDrag();
+            checkPWA();
+            
+            // Aplicar tema escuro para mobile
+            document.body.style.backgroundColor = '#0a0a0a';
+            
+            // Mostrar dica de instalação após 5 segundos
+            setTimeout(() => {
+                if (!window.matchMedia('(display-mode: standalone)').matches) {
+                    installPrompt.style.display = 'block';
+                }
+            }, 5000);
+        }
+
+        // Configurar arrastar para o menu
+        function setupDragAndDrop() {
+            menu.onmousedown = startDrag;
+            menu.ontouchstart = (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                startDrag({
+                    pageX: touch.pageX,
+                    pageY: touch.pageY,
+                    offsetX: touch.pageX - menu.offsetLeft,
+                    offsetY: touch.pageY - menu.offsetTop
+                });
+            };
+
+            function startDrag(e) {
+                isDragging = true;
+                offsetX = e.offsetX || (e.pageX - menu.offsetLeft);
+                offsetY = e.offsetY || (e.pageY - menu.offsetTop);
+                menu.style.cursor = 'grabbing';
+                menu.classList.add('minimized');
+                
+                document.onmousemove = doDrag;
+                document.ontouchmove = (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    doDrag({
+                        pageX: touch.pageX,
+                        pageY: touch.pageY
+                    });
+                };
+                
+                document.onmouseup = stopDrag;
+                document.ontouchend = stopDrag;
+            }
+
+            function doDrag(e) {
+                if (!isDragging) return;
+                
+                const x = e.pageX - offsetX;
+                const y = e.pageY - offsetY;
+                
+                // Limitar à área da tela
+                const maxX = window.innerWidth - menu.offsetWidth;
+                const maxY = window.innerHeight - menu.offsetHeight;
+                
+                menu.style.left = Math.min(Math.max(x, 10), maxX - 10) + 'px';
+                menu.style.top = Math.min(Math.max(y, 10), maxY - 10) + 'px';
+            }
+
+            function stopDrag() {
+                isDragging = false;
+                menu.style.cursor = '';
+                menu.classList.remove('minimized');
+                document.onmousemove = null;
+                document.ontouchmove = null;
+                document.onmouseup = null;
+                document.ontouchend = null;
+                
+                // Salvar posição no localStorage
+                localStorage.setItem('menuPosition', JSON.stringify({
+                    left: menu.style.left,
+                    top: menu.style.top
+                }));
+            }
+        }
+
+        // Configurar arrastar para a bolinha
+        function setupBubbleDrag() {
+            bubble.onmousedown = startBubbleDrag;
+            bubble.ontouchstart = (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                startBubbleDrag({
+                    pageX: touch.pageX,
+                    pageY: touch.pageY,
+                    offsetX: touch.pageX - bubble.offsetLeft,
+                    offsetY: touch.pageY - bubble.offsetTop
+                });
+            };
+
+            function startBubbleDrag(e) {
+                bubbleDragging = true;
+                bubbleOffsetX = e.offsetX || (e.pageX - bubble.offsetLeft);
+                bubbleOffsetY = e.offsetY || (e.pageY - bubble.offsetTop);
+                bubble.style.cursor = 'grabbing';
+                
+                document.onmousemove = doBubbleDrag;
+                document.ontouchmove = (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    doBubbleDrag({
+                        pageX: touch.pageX,
+                        pageY: touch.pageY
+                    });
+                };
+                
+                document.onmouseup = stopBubbleDrag;
+                document.ontouchend = stopBubbleDrag;
+            }
+
+            function doBubbleDrag(e) {
+                if (!bubbleDragging) return;
+                
+                const x = e.pageX - bubbleOffsetX;
+                const y = e.pageY - bubbleOffsetY;
+                
+                // Limitar à área da tela
+                con
+              {
+  "name": "Cyber Combate Yteekbr",
+  "short_name": "CyberCombate",
+  "description": "Sistema de combate cibernético avançado",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#00eaff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "orientation": "portrait",
+  "categories": ["games", "entertainment", "utilities"]
+}
+              const CACHE_NAME = 'cyber-combate-v1';
+const urlsToCache = ['./'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(urlsToCache))
+  );
+});
+
+self.addEventListener('fetch', event => {
+  event.respondWith(
+    caches.match(event.request)
+      .then(response => response || fetch(event.request))
+  );
+});
